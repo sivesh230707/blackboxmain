@@ -251,6 +251,13 @@ export const api = {
 
   // simulation
   startSimulation: () => request<SimulationOut>("/api/simulations", { method: "POST" }),
+
+  // photo import from local photos folder
+  importPhotos: (lectureId: string) =>
+    request<{ imported: number; skipped: number; found: number; errors: string[] }>(
+      `/lectures/${encodeURIComponent(lectureId)}/import-photos`,
+      { method: "POST" }
+    ),
 };
 
 // ---------------------------------------------------------------------------

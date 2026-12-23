@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 64
     simulation_step_seconds: float = 1.1
     model_download_allowed: bool = True
+    photos_dir: str = r"C:\Users\sives\photos"
 
     @property
     def db_path(self) -> Path:
@@ -82,6 +83,10 @@ class Settings(BaseSettings):
     @property
     def logs_dir(self) -> Path:
         return self.data_dir / "logs"
+
+    @property
+    def photos_dir_path(self) -> Path:
+        return Path(self.photos_dir)
 
     def ensure_dirs(self) -> None:
         for path in (

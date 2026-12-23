@@ -33,6 +33,7 @@ export function Record({ detail, user, token, simulating, onSimulate, onChanged,
   const [finishing, setFinishing] = useState(false);
   const [boardZoom, setBoardZoom] = useState(false);
   const [boardLoaded, setBoardLoaded] = useState(false);
+  const [importingPhotos, setImportingPhotos] = useState(false);
 
   const finish = async () => {
     setFinishing(true);
@@ -44,6 +45,21 @@ export function Record({ detail, user, token, simulating, onSimulate, onChanged,
       toast(errorMessage(err), "error");
     } finally {
       setFinishing(false);
+    }
+  };
+
+  const importPhotos = async () => {
+    setImportingPhotos(true);
+    try {
+      const res = await api.importPhotos(detail.id);
+      toast(
+        `Imported ${res.imported} photo${res.imported !== 1 ? "s" : ""} from C:\\Users\\sives\\photos${res.skipped > 0 ? ` (${res.skipped} already imported)` : ""}`
+      );
+      onChanged();
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setImportingPhotos(false);
     }
   };
 
@@ -160,9 +176,12 @@ export function Record({ detail, user, token, simulating, onSimulate, onChanged,
             transcribed locally and indexed the moment it arrives.
           </p>
           {isTeacher ? (
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" pill icon="settings" onClick={onOpenSettings}>
                 Manage devices
+              </Button>
+              <Button size="sm" pill icon="image" loading={importingPhotos} onClick={importPhotos}>
+                Import photos
               </Button>
             </div>
           ) : null}

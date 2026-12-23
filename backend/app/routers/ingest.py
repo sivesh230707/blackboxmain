@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 
-from ..deps import get_device, get_rt, touch_device
+from ..deps import get_device, get_rt, require_teacher, touch_device
 from ..models.schemas import IngestAck
 from ..services.ingestion import register_capture
 from ..services.jobs import enqueue_job
@@ -160,3 +160,102 @@ async def heartbeat(request: Request, device=Depends(get_device)):
     touch_device(rt, device["id"])
     await rt.events.broadcast({"type": "device", "device_id": device["id"], "lecture_id": None})
     return {"ok": True, "device_id": device["id"], "server_time": iso()}
+
+
+@router.post("/lectures/{lecture_id}/import-photos", response_model=dict, status_code=202)
+async def import_photos(
+    lecture_id: str,
+    request: Request,
+    user=Depends(require_teacher),
+):
+    """Import every classroom photo from the configured photos dir into a lecture as board captures.
+
+    Scans BLACKBOX_PHOTOS_DIR (default C:\\Users\\sives\\photos) for JPG/PNG/WEBP files and
+    ingests each one through the same image pipeline as /ingest/image (vision extraction +
+    indexing). Skips files already imported (by filename dedup).
+    """
+    rt = get_rt(request)
+    _check_lecture(rt, lecture_id)
+
+    # Use a "Local Photos Import" device for captures from the local photos folder.
+    device_row = rt.db.query_one(
+        "SELECT * FROM devices WHERE name = ? AND revoked = 0", ("Local Photos Import",)
+    )
+    if not device_row:
+        from ..utils import sha256_text
+        import secrets
+        key = "bbx_" + secrets.token_urlsafe(24)
+        did = new_id("dev")
+        now = iso()
+        rt.db.execute(
+            "INSERT INTO devices(id, name, key_hash, key_prefix, last_seen_at, created_at, revoked) "
+            "VALUES(?,?,?,?,?,?,0)",
+            (did, "Local Photos Import", sha256_text(key), "local-import", None, now),
+        )
+        device_row = rt.db.query_one("SELECT * FROM devices WHERE id = ?", (did,))
+
+    photos_dir = Path(rt.settings.photos_dir_path)
+    if not photos_dir.exists():
+        raise HTTPException(status_code=404, detail=f"Photos directory not found: {photos_dir}")
+
+    image_files = sorted(
+        p for p in photos_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+    )
+
+    imported = 0
+    skipped = 0
+    errors: list[str] = []
+
+    for img_path in image_files:
+        client_capture_id = f"photos-{img_path.stem}"
+        # Dedup by client_capture_id
+        existing = rt.db.query_one(
+            "SELECT * FROM captures WHERE device_id = ? AND client_capture_id = ?",
+            (device_row["id"], client_capture_id),
+        )
+        if existing:
+            skipped += 1
+            continue
+
+        try:
+            data = img_path.read_bytes()
+            if not data or not _looks_like_image(data):
+                errors.append(f"{img_path.name}: not a valid image")
+                continue
+
+            folder = rt.settings.uploads_dir / lecture_id / "images"
+            folder.mkdir(parents=True, exist_ok=True)
+            dest = folder / f"{new_id('cap')}_{safe_name(img_path.name, 'board.jpg')}"
+            dest.write_bytes(data)
+
+            cap = register_capture(
+                rt,
+                lecture_id=lecture_id,
+                device_id=device_row["id"],
+                kind="image",
+                file_path=dest,
+                original_name=img_path.name,
+                captured_at=iso(),
+                client_capture_id=client_capture_id,
+            )
+            touch_device(rt, device_row["id"])
+            enqueue_job(rt, lecture_id, "process_image", {"capture_id": cap["id"]})
+            imported += 1
+
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{img_path.name}: {exc}")
+
+    await rt.events.broadcast(
+        {"type": "capture_received", "lecture_id": lecture_id, "kind": "image", "device_id": device_row["id"], "batch": True}
+    )
+
+    return {
+        "lecture_id": lecture_id,
+        "photos_dir": str(photos_dir),
+        "found": len(image_files),
+        "imported": imported,
+        "skipped": skipped,
+        "errors": errors,
+    }
+
