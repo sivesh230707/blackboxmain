@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bb-bg: #f7f7f5;
+  --bb-ink: #111111;
+  --bb-muted: #6b6b6b;
+  --bb-panel: #f3f2ef;
+  --bb-card: #fcfcfb;
+  --bb-line: #e7e7e4;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  background: var(--bb-bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bb-bg);
+  color: var(--bb-ink);
+  font-family: var(--font-geist-sans), "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-feature-settings: "ss01" on, "cv01" on;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+
+::selection {
+  background: #111111;
+  color: #ffffff;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(17, 17, 17, 0.78);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d7d6d2 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #dcdbd7;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c4c3bf;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* ------------------------------------------------------------------ */
+/* Material Symbols — local variable font                             */
+/* ------------------------------------------------------------------ */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-variation-settings: "FILL" 0, "wght" 380, "GRAD" 0, "opsz" 20;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.material-symbols-outlined.ms-fill {
+  font-variation-settings: "FILL" 1, "wght" 420, "GRAD" 0, "opsz" 20;
+}
+
+/* ------------------------------------------------------------------ */
+/* Electron frameless title bar                                       */
+/* ------------------------------------------------------------------ */
+.drag {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ------------------------------------------------------------------ */
+/* Welcome-screen drifting monochrome blobs (the only ambient motion) */
+/* ------------------------------------------------------------------ */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  background: #e6e4df;
+  filter: blur(64px);
+  opacity: 0.9;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.blob-b {
+  background: #eceae5;
+}
+
+.blob-c {
+  background: #e2e0da;
+}
+
+/* ------------------------------------------------------------------ */
+/* KaTeX                                                              */
+/* ------------------------------------------------------------------ */
+.katex {
+  font-size: 1.05em;
+}
+
+.tex-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+
+.tex-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.katex-display {
+  margin: 0.35em 0;
+}
+
+.katex-display > .katex {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small utilities                                                    */
+/* ------------------------------------------------------------------ */
+.skeleton {
+  background: #eceae6;
+  border-radius: 10px;
+  animation: bb-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes bb-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.note-flash {
+  animation: note-flash 2.4s ease-out both;
+}
+
+@keyframes note-flash {
+  0% {
+    background-color: rgba(17, 17, 17, 0.07);
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.55);
+  }
+  70% {
+    background-color: rgba(17, 17, 17, 0.04);
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.2);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0);
+  }
+}
+
+.seg-active {
+  background-color: #fcfcfb;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08), 0 4px 12px -6px rgba(17, 17, 17, 0.16);
+}
+
+.typing-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #6b6b6b;
+  display: inline-block;
+  animation: dot-bounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* Search result highlight marks from the backend snippet */
+mark,
+.bb-mark {
+  background: #111111;
+  color: #ffffff;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+/* Range inputs used by the audio scrubber are rendered custom in AudioBar */
+
+/* Native select chevron-free styling */
+select.bb-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B6B6B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .blob {
+    animation: none !important;
+  }
+}

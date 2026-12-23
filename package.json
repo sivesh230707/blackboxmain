@@ -1,0 +1,78 @@
+{
+  "name": "blackbox",
+  "productName": "Blackbox",
+  "version": "1.0.0",
+  "description": "Blackbox — Classroom Intelligence: local-first lecture capture, transcription, board understanding and grounded Q&A.",
+  "main": "desktop/src/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:backend\" \"wait-on http://127.0.0.1:8765/health && electron .\"",
+    "dev:backend": "cd backend && ..\\.venv\\Scripts\\python.exe -m app.main --port 8765",
+    "dist": "electron-builder",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "bin": "blackbox.exe",
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "com.blackbox.classroom",
+    "productName": "Blackbox",
+    "copyright": "Copyright © 2026 Blackbox",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "app": "."
+    },
+    "files": [
+      "desktop/src/**/*",
+      "frontend/out/**/*",
+      "backend/**/*",
+      "build/dev-data/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build/dev-data",
+        "to": "dev-data",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "Blackbox-Setup-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Blackbox"
+    },
+    "nsisWeb": {
+      "appPackageUrl": "https://github.com/example/blackbox/releases/download/${version}/Blackbox-${version}-setup.exe"
+    }
+  }
+}
